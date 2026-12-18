@@ -114,7 +114,7 @@ var translations={
 var textOriginals=new WeakMap(),attrOriginals=new WeakMap();
 function translateValue(value){if(lang!=="en")return value;var out=value;Object.keys(translations).sort(function(a,b){return b.length-a.length}).forEach(function(k){out=out.split(k).join(translations[k])});return out}
 function translateDOM(){
-  document.documentElement.lang=lang;
+  document.documentElement.lang=lang;document.querySelector(".lang-switch").setAttribute("aria-label",lang==="en"?"Language":"Език");
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),node;
   while((node=walker.nextNode())){
     if(node.parentElement&&node.parentElement.closest("textarea,input,.name,.dose"))continue;
