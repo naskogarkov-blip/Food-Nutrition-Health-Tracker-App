@@ -97,6 +97,9 @@ var translations={
 "Свали копие":"Download backup","Сподели":"Share","Възстанови от файл":"Restore from file","Да, замени":"Yes, replace","Отказ":"Cancel",
 "Данните се пазят само на това устройство. Изчистване на данните на браузъра или загуба на телефона ги изтрива безвъзвратно.":"Your data is stored only on this device. Clearing browser data or losing your phone will permanently delete it.",
 "Добавки":"Supplements","Лекарства":"Medications","Закуска":"Breakfast","Обяд":"Lunch","Вечеря":"Dinner","Междинни хранения":"Snacks","Допълнителни бележки":"Additional notes",
+"Януари":"January","Февруари":"February","Март":"March","Април":"April","Май":"May","Юни":"June","Юли":"July","Август":"August","Септември":"September","Октомври":"October","Ноември":"November","Декември":"December",
+"януари":"January","февруари":"February","март":"March","април":"April","май":"May","юни":"June","юли":"July","август":"August","септември":"September","октомври":"October","ноември":"November","декември":"December",
+"понеделник":"Monday","вторник":"Tuesday","сряда":"Wednesday","четвъртък":"Thursday","петък":"Friday","събота":"Saturday","неделя":"Sunday",
 "Редактирай":"Edit","Изтрий":"Delete","Прието":"Taken","Пропуснато":"Skipped","Добави добавка":"Add supplement","Добави лекарство":"Add medication",
 "Име":"Name","Доза":"Dose","Запази":"Save","Запази все пак":"Save anyway","Потвърди":"Confirm","Потвърди изтриване":"Confirm deletion",
 "Вече има такъв запис за този ден.":"This entry already exists for this day.","Копирай от":"Copy from",
@@ -128,7 +131,7 @@ function translateDOM(){
   $("lang-bg").classList.toggle("active",lang==="bg");$("lang-en").classList.toggle("active",lang==="en");
   $("lang-bg").setAttribute("aria-pressed",String(lang==="bg"));$("lang-en").setAttribute("aria-pressed",String(lang==="en"));
 }
-function setLanguage(next){lang=next==="en"?"en":"bg";try{localStorage.setItem("ft-language",lang)}catch(e){}MN=lang==="en"?EN_MN:BG_MN;DN=lang==="en"?EN_DN:BG_DN;FD=lang==="en"?EN_FD:BG_FD;renderCal();renderDiary();updBackup();translateDOM()}
+function setLanguage(next){lang=next==="en"?"en":"bg";try{localStorage.setItem("ft-language",lang)}catch(e){}MN=lang==="en"?EN_MN:BG_MN;DN=lang==="en"?EN_DN:BG_DN;FD=lang==="en"?EN_FD:BG_FD;renderCal();updBackup();translateDOM()}
 document.getElementById("lang-bg").addEventListener("click",function(){setLanguage("bg")});
 document.getElementById("lang-en").addEventListener("click",function(){setLanguage("en")});
 var translationObserver=new MutationObserver(function(){translateDOM()});
