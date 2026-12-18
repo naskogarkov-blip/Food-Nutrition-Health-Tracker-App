@@ -108,7 +108,7 @@ var translations={
 ". Пази файла извън телефона – в Google Drive, по имейл или на компютър.":". Keep the file somewhere outside your phone – in Google Drive, by email, or on a computer.",
 "Не си правил резервно копие повече от 7 дни.":"You haven't made a backup in more than 7 days.","Още нямаш резервно копие на данните.":"You don't have a backup of your data yet.",
 "Още няма данни за архивиране.":"There is no data to back up yet.","Резервно копие":"Backup","Копието е споделено ✓":"Backup shared ✓","Файлът е свален: ":"File downloaded: ",". Запази го извън телефона.":". Save it outside your phone.",
-"Копието не можа да бъде създадено.":"The backup could not be created.","Архивът е проверен ✓ (":"Backup verified ✓ ("," дни, от ":" days, dated "," ). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.":"). Restoring REPLACES all current data – make a backup first if you have any.",
+"Копието не можа да бъде създадено.":"The backup could not be created.","Архивът е проверен ✓ (":"Backup verified ✓ ("," дни, от ":" days, dated ","). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.":"). Restoring REPLACES all current data – make a backup first if you have any.",
 "Файлът не може да бъде прочетен.":"The file could not be read.","Локалната памет не е достъпна.":"Local storage is unavailable.","Данните са възстановени ✓ (":"Data restored ✓ ("," дни).":" days).","Възстановяването не успя. Текущите данни не са променени.":"Restore failed. Current data has not been changed."
 };
 var textOriginals=new WeakMap(),attrOriginals=new WeakMap();
@@ -282,7 +282,7 @@ function doBackup(share){
   var days=cleanDays();if(!Object.keys(days).length){bkMsg("Още няма данни за архивиране.",1);return}
   makeBackup(days).then(function(txt){
     var d=new Date(),file=new File([txt],"dnevnik-kopie-"+key(d.getFullYear(),d.getMonth(),d.getDate())+".json",{type:"application/json"});
-    if(share)return navigator.share({files:[file],title:"Резервно копие"}).then(function(){setLast();updBackup();bkMsg("Копието е споделено ✓")});
+    if(share)return navigator.share({files:[file],title:lang==="en"?"Backup":"Резервно копие"}).then(function(){setLast();updBackup();bkMsg("Копието е споделено ✓")});
     var url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
     setLast();updBackup();bkMsg("Файлът е свален: "+file.name+". Запази го извън телефона.");
   }).catch(function(e){if(e&&e.name==="AbortError")return;bkMsg("Копието не можа да бъде създадено.",1)});
