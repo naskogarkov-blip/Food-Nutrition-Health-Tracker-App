@@ -299,7 +299,7 @@ $("bkfile").onchange=function(e){
   f.text().then(checkBackup).then(function(r){
     if(r.error){bkMsg(r.error,1);return}
     pendingRestore=r.days;
-    bkMsg("Архивът е проверен ✓ ("+r.dayCount+" дни, от "+new Date(r.exportedAt).toLocaleDateString("bg-BG")+"). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.");
+    bkMsg("Архивът е проверен ✓ ("+r.dayCount+" дни, от "+new Date(r.exportedAt).toLocaleDateString(lang==="en"?"en-GB":"bg-BG")+"). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.");
     $("bkconfirm").hidden=false;
   }).catch(function(){bkMsg("Файлът не може да бъде прочетен.",1)});
 };
