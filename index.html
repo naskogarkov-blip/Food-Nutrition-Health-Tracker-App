@@ -16,7 +16,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:480px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:18px;margin:4px 4px 14px;color:var(--accent);font-weight:650}
+h1{font-size:18px;margin:4px 4px 14px;color:var(--accent);font-weight:650;flex:1}.topbar{display:flex;align-items:center;gap:8px;margin-bottom:0}.lang-switch{display:flex;flex-shrink:0;gap:2px;padding:3px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:10px}.lang-switch button{font-size:12px;font-weight:700;padding:6px 8px;border-radius:7px;color:var(--muted)}.lang-switch button.active{background:var(--accent);color:#fff}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(47,111,208,.08)}
 .nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .nav b{font-size:17px}
@@ -25,8 +25,9 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow{text-align:center;font-size:12px;color:var(--muted);padding:4px 0}
 .day{aspect-ratio:1;border-radius:12px;font-size:15px;background:transparent}
-.day.has{background:var(--day-data)}
-.day.sel{background:var(--accent);color:#fff}
+.day.has{background:var(--day-data);color:#000}
+.day.today{outline:2px solid var(--accent);outline-offset:-2px}
+.day.sel{background:var(--accent);color:#fff;outline:none}
 .day.empty{pointer-events:none}
 .date{font-size:15px;color:var(--muted);margin:0 0 4px;text-transform:capitalize}
 h2{font-size:15px;color:var(--accent);margin:18px 0 8px;font-weight:650}
@@ -65,7 +66,7 @@ textarea:focus,input:focus{border-color:var(--accent)}
 </head>
 <body>
 <main>
-  <h1>Food &amp; Nutrition &amp; Health Tracker</h1>
+  <div class="topbar"><h1>Food &amp; Nutrition &amp; Health Tracker</h1><div class="lang-switch" role="group" aria-label="Language"><button type="button" id="lang-bg" aria-pressed="true">BG</button><button type="button" id="lang-en" aria-pressed="false">EN</button></div></div>
   <div class="banner" id="bkbanner" hidden><span id="bktext"></span><span><button id="bkgo">Копие</button><button id="bkx" aria-label="Затвори">✕</button></span></div>
   <div class="card">
     <div class="nav"><button class="arrow" data-m="-1" aria-label="Предишен месец">‹</button><b id="title"></b><button class="arrow" data-m="1" aria-label="Следващ месец">›</button></div>
@@ -85,10 +86,56 @@ textarea:focus,input:focus{border-color:var(--accent)}
   <p class="hint" id="note">Данните се пазят само на това устройство. Изчистване на данните на браузъра или загуба на телефона ги изтрива безвъзвратно.</p>
 </main>
 <script>
-var MN=["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"];
-var DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];
-var FD=["неделя","понеделник","вторник","сряда","четвъртък","петък","събота"];
+var BG_MN=["Януари","Февруари","Март","Април","Май","Юни","Юли","Август","Септември","Октомври","Ноември","Декември"];
+var EN_MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+var BG_DN=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"],EN_DN=["Mo","Tu","We","Th","Fr","Sa","Su"];
+var BG_FD=["неделя","понеделник","вторник","сряда","четвъртък","петък","събота"],EN_FD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+var lang="bg";try{lang=localStorage.getItem("ft-language")==="en"?"en":"bg"}catch(e){}
+var MN=lang==="en"?EN_MN:BG_MN,DN=lang==="en"?EN_DN:BG_DN,FD=lang==="en"?EN_FD:BG_FD;
+var translations={
+"Резервно копие":"Backup","Копие":"Backup","Затвори":"Close","Предишен месец":"Previous month","Следващ месец":"Next month",
+"Свали копие":"Download backup","Сподели":"Share","Възстанови от файл":"Restore from file","Да, замени":"Yes, replace","Отказ":"Cancel",
+"Данните се пазят само на това устройство. Изчистване на данните на браузъра или загуба на телефона ги изтрива безвъзвратно.":"Your data is stored only on this device. Clearing browser data or losing your phone will permanently delete it.",
+"Добавки":"Supplements","Лекарства":"Medications","Закуска":"Breakfast","Обяд":"Lunch","Вечеря":"Dinner","Междинни хранения":"Snacks","Допълнителни бележки":"Additional notes",
+"Редактирай":"Edit","Изтрий":"Delete","Прието":"Taken","Пропуснато":"Skipped","Добави добавка":"Add supplement","Добави лекарство":"Add medication",
+"Име":"Name","Доза":"Dose","Запази":"Save","Запази все пак":"Save anyway","Потвърди":"Confirm","Потвърди изтриване":"Confirm deletion",
+"Вече има такъв запис за този ден.":"This entry already exists for this day.","Копирай от":"Copy from",
+"Паметта не е достъпна – данните НЕ се записват!":"Storage is unavailable – data is NOT being saved!","Записване…":"Saving…","Запазено на устройството ✓":"Saved on this device ✓","Грешка при запазване!":"Error saving!",
+"Липсват дни в архива.":"The backup contains no days.","Невалидна дата: ":"Invalid date: ","Невалиден запис за ":"Invalid entry for ","Невалидно поле в ":"Invalid field in ","Невалиден списък в ":"Invalid list in ","Невалиден статус в ":"Invalid status in ",
+"Файлът не е валиден JSON.":"The file is not valid JSON.","Това не е архив на това приложение.":"This is not a backup from this app.","Неподдържана версия на архива.":"Unsupported backup version.","Архивът е непълен.":"The backup is incomplete.",
+"Контролната сума не съвпада – архивът е повреден или променен.":"The checksum does not match – the backup is damaged or modified.","Съдържанието на архива е повредено.":"The backup contents are damaged.","Архивът не съдържа записи.":"The backup contains no entries.",
+"Локалната памет не е достъпна – данните НЕ се записват!":"Local storage is unavailable – data is NOT being saved!","Последно копие: ":"Last backup: ","Още няма направено копие.":"No backup has been created yet.","Записани дни: ":"Days with entries: ",
+". Пази файла извън телефона – в Google Drive, по имейл или на компютър.":". Keep the file somewhere outside your phone – in Google Drive, by email, or on a computer.",
+"Не си правил резервно копие повече от 7 дни.":"You haven't made a backup in more than 7 days.","Още нямаш резервно копие на данните.":"You don't have a backup of your data yet.",
+"Още няма данни за архивиране.":"There is no data to back up yet.","Резервно копие":"Backup","Копието е споделено ✓":"Backup shared ✓","Файлът е свален: ":"File downloaded: ",". Запази го извън телефона.":". Save it outside your phone.",
+"Копието не можа да бъде създадено.":"The backup could not be created.","Архивът е проверен ✓ (":"Backup verified ✓ ("," дни, от ":" days, dated "," ). Възстановяването ЗАМЕНЯ всички текущи данни – ако имаш такива, първо направи копие.":"). Restoring REPLACES all current data – make a backup first if you have any.",
+"Файлът не може да бъде прочетен.":"The file could not be read.","Локалната памет не е достъпна.":"Local storage is unavailable.","Данните са възстановени ✓ (":"Data restored ✓ ("," дни).":" days).","Възстановяването не успя. Текущите данни не са променени.":"Restore failed. Current data has not been changed."
+};
+var textOriginals=new WeakMap(),attrOriginals=new WeakMap();
+function translateValue(value){if(lang!=="en")return value;var out=value;Object.keys(translations).sort(function(a,b){return b.length-a.length}).forEach(function(k){out=out.split(k).join(translations[k])});return out}
+function translateDOM(){
+  document.documentElement.lang=lang;
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),node;
+  while((node=walker.nextNode())){
+    if(node.parentElement&&node.parentElement.closest("textarea,input,.name,.dose"))continue;
+    var state=textOriginals.get(node);
+    if(!state||node.nodeValue!==state.last){state={source:node.nodeValue,last:null};textOriginals.set(node,state)}
+    var next=translateValue(state.source);if(node.nodeValue!==next)node.nodeValue=next;state.last=next;
+  }
+  document.querySelectorAll("[placeholder],[aria-label]").forEach(function(el){
+    ["placeholder","aria-label"].forEach(function(a){if(!el.hasAttribute(a))return;var state=attrOriginals.get(el)||{};if(!state[a]||el.getAttribute(a)!==state[a].last)state[a]={source:el.getAttribute(a),last:null};var next=translateValue(state[a].source);if(el.getAttribute(a)!==next)el.setAttribute(a,next);state[a].last=next;attrOriginals.set(el,state)});
+  });
+  $("lang-bg").classList.toggle("active",lang==="bg");$("lang-en").classList.toggle("active",lang==="en");
+  $("lang-bg").setAttribute("aria-pressed",String(lang==="bg"));$("lang-en").setAttribute("aria-pressed",String(lang==="en"));
+}
+function setLanguage(next){lang=next==="en"?"en":"bg";try{localStorage.setItem("ft-language",lang)}catch(e){}MN=lang==="en"?EN_MN:BG_MN;DN=lang==="en"?EN_DN:BG_DN;FD=lang==="en"?EN_FD:BG_FD;renderCal();renderDiary();updBackup();translateDOM()}
+document.getElementById("lang-bg").addEventListener("click",function(){setLanguage("bg")});
+document.getElementById("lang-en").addEventListener("click",function(){setLanguage("en")});
+var translationObserver=new MutationObserver(function(){translateDOM()});
+translationObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","aria-label"]});
+
 var now=new Date(),todayK=key(now.getFullYear(),now.getMonth(),now.getDate());
+function refreshToday(){var d=new Date(),k=key(d.getFullYear(),d.getMonth(),d.getDate());if(k!==todayK){todayK=k;renderCal()}}
 var S={y:now.getFullYear(),m:now.getMonth(),open:null,edit:null,data:{}};
 var lastId=0;function nid(){lastId=Math.max(lastId+1,Date.now()*1000);return lastId}
 var sugList=[];
@@ -157,6 +204,7 @@ function queueSave(k){
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&db)Object.keys(pend).forEach(function(k){clearTimeout(timers[k]);delete pend[k];writeDay(k)})});
 
 function renderCal(){
+  refreshToday();
   document.getElementById("title").textContent=MN[S.m]+" "+S.y;
   var h=DN.map(function(d){return '<div class="dow">'+d+'</div>'}).join("");
   var off=(new Date(S.y,S.m,1).getDay()+6)%7,n=new Date(S.y,S.m+1,0).getDate(),i;
@@ -226,7 +274,7 @@ function cleanDays(){var o={};Object.keys(S.data).forEach(function(k){if(hasData
 function bkMsg(t,e){var m=$("bkmsg");m.textContent=t;m.className="msg"+(e?" err":"")}
 function updBackup(){
   var last=getLast(),n=Object.keys(cleanDays()).length;
-  $("bkinfo").textContent=(last?"Последно копие: "+new Date(last).toLocaleDateString("bg-BG")+". ":"Още няма направено копие. ")+"Записани дни: "+n+". Пази файла извън телефона – в Google Drive, по имейл или на компютър.";
+  $("bkinfo").textContent=(last?"Последно копие: "+new Date(last).toLocaleDateString(lang==="en"?"en-GB":"bg-BG")+". ":"Още няма направено копие. ")+"Записани дни: "+n+". Пази файла извън телефона – в Google Drive, по имейл или на компютър.";
   $("bktext").textContent=last?"Не си правил резервно копие повече от 7 дни.":"Още нямаш резервно копие на данните.";
   $("bkbanner").hidden=bkClosed||!backupStale(last,Date.now(),n>0);
 }
@@ -263,8 +311,10 @@ $("bkyes").onclick=function(){
   replaceAll(days).then(function(){S.data=days;S.open=null;S.edit=null;pendingRestore=null;$("bkconfirm").hidden=true;renderCal();renderDiary();updBackup();bkMsg("Данните са възстановени ✓ ("+Object.keys(days).length+" дни).")}).catch(function(){bkMsg("Възстановяването не успя. Текущите данни не са променени.",1)});
 };
 try{var tf=new File(["{}"],"t.json",{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[tf]}))$("bkshare").hidden=false}catch(e){}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")updBackup()});
-openDB().then(function(d){db=d;return loadAll()}).then(function(all){S.data=all;setState("")}).catch(function(){db=null;setState("Локалната памет не е достъпна – данните НЕ се записват!",1)}).then(function(){renderCal();renderDiary();updBackup()});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"){refreshToday();updBackup()}});
+window.addEventListener("focus",refreshToday);
+setInterval(refreshToday,60000);
+openDB().then(function(d){db=d;return loadAll()}).then(function(all){S.data=all;setState("")}).catch(function(){db=null;setState("Локалната памет не е достъпна – данните НЕ се записват!",1)}).then(function(){renderCal();renderDiary();updBackup();translateDOM()});
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(function(ok){if(!ok)document.getElementById("note").textContent+=" Браузърът не е потвърдил постоянно хранилище."})}catch(e){}
 if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
 </script>
