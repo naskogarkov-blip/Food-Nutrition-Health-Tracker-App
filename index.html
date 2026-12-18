@@ -284,7 +284,7 @@ function updBackup(){
 function doBackup(share){
   var days=cleanDays();if(!Object.keys(days).length){bkMsg("Още няма данни за архивиране.",1);return}
   makeBackup(days).then(function(txt){
-    var d=new Date(),file=new File([txt],"dnevnik-kopie-"+key(d.getFullYear(),d.getMonth(),d.getDate())+".json",{type:"application/json"});
+    var d=new Date(),prefix=lang==="en"?"food-tracker-backup-":"dnevnik-kopie-",file=new File([txt],prefix+key(d.getFullYear(),d.getMonth(),d.getDate())+".json",{type:"application/json"});
     if(share)return navigator.share({files:[file],title:lang==="en"?"Backup":"Резервно копие"}).then(function(){setLast();updBackup();bkMsg("Копието е споделено ✓")});
     var url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},4000);
     setLast();updBackup();bkMsg("Файлът е свален: "+file.name+". Запази го извън телефона.");
