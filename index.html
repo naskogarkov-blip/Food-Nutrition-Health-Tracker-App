@@ -120,7 +120,7 @@ function translateDOM(){
   document.documentElement.lang=lang;document.querySelector(".lang-switch").setAttribute("aria-label",lang==="en"?"Language":"Език");
   var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),node;
   while((node=walker.nextNode())){
-    if(node.parentElement&&node.parentElement.closest("textarea,input,.name,.dose"))continue;
+    if(node.parentElement&&node.parentElement.closest("textarea,input,.name,.dose,.sug"))continue;
     var state=textOriginals.get(node);
     if(!state||node.nodeValue!==state.last){state={source:node.nodeValue,last:null};textOriginals.set(node,state)}
     var next=translateValue(state.source);if(node.nodeValue!==next)node.nodeValue=next;state.last=next;
